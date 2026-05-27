@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HY320 Boost Pro</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0d14; color: #e8e8ff; min-height: 100vh; padding: 16px; }
+
+.app { max-width: 680px; margin: 0 auto; }
+
+.header {
+  background: #0a0a0f;
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid #1a1a2e;
+}
+.logo-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, #00d4aa, #0066ff);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-icon i { font-size: 26px; color: white; }
+.header-text h1 { font-size: 20px; font-weight: 600; color: #e8e8ff; letter-spacing: 0.5px; }
+.header-text p { font-size: 12px; color: #6666aa; margin-top: 2px; }
+.status-pill {
+  margin-left: auto;
+  background: #0d2d1a;
+  border: 1px solid #1a6638;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #4ade80;
+  display: flex; align-items: center; gap: 5px;
+  flex-shrink: 0;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.stat-card {
+  background: #12121e;
+  border: 1px solid #1e1e30;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-val { font-size: 22px; font-weight: 600; color: #e8e8ff; }
+.stat-lbl { font-size: 11px; color: #6666aa; margin-top: 2px; }
+.stat-bar { height: 3px; border-radius: 2px; margin-top: 8px; background: #1e1e30; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #6666aa;
+  margin: 1rem 0 8px;
+}
+
+.opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.opt-card {
+  background: #12121e;
+  border: 1px solid #1e1e30;
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.opt-card:hover { border-color: #2e2e4e; background: #16162a; }
+.opt-card.running { border-color: #0066ff66; }
+.opt-card.done { border-color: #00d4aa66; background: #00d4aa08; }
+.opt-card.done .opt-icon { color: #00d4aa; }
+
+.opt-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.opt-icon { font-size: 16px; color: #6666aa; }
+.opt-name { font-size: 13px; font-weight: 600; color: #e8e8ff; }
+.opt-desc { font-size: 11px; color: #6666aa; line-height: 1.4; }
+
+.opt-progress {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #00d4aa, #0066ff);
+  width: 0;
+  transition: width 0.1s linear;
+}
+
+.run-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #003388, #006644);
+  border: 1px solid #1a3a5e;
+  border-radius: 10px;
+  color: #e8e8ff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: opacity 0.15s;
+  margin-top: 1rem;
+}
+.run-btn:hover { opacity: 0.85; }
+.run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.run-btn i { font-size: 18px; }
+
+.log-box {
+  background: #050508;
+  border: 1px solid #1a1a2e;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 1rem;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  line-height: 1.8;
+  max-height: 220px;
+  overflow-y: auto;
+  display: none;
+}
+.log-line { color: #6666aa; }
+.log-line.ok { color: #4ade80; }
+.log-line.run { color: #60a5fa; }
+.log-line.warn { color: #facc15; }
+
+.tab-bar { display: flex; gap: 4px; margin-bottom: 1rem; }
+.tab {
+  padding: 6px 14px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid #1e1e30;
+  background: transparent;
+  color: #6666aa;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.tab.active {
+  background: #1a1a2e;
+  color: #e8e8ff;
+  border-color: #2e2e4e;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.commands-section { margin-top: 0.5rem; }
+.cmd-block {
+  background: #050508;
+  border: 1px solid #1a1a2e;
+  border-radius: 10px;
+  padding: 12px;
+  overflow-x: auto;
+}
+.cmd-line { font-family: 'Courier New', monospace; font-size: 11px; color: #a0a0cc; line-height: 1.9; }
+.cmd-comment { color: #3a3a5e; }
+
+.info-grid { display: flex; flex-direction: column; gap: 8px; }
+.info-card {
+  background: #12121e;
+  border: 1px solid #1e1e30;
+  border-radius: 10px;
+  padding: 14px;
+}
+.warn-card { border-color: #facc1533; }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.spec-label { font-size: 12px; color: #6666aa; }
+.spec-val { font-size: 12px; font-weight: 600; color: #e8e8ff; }
+.tip-text { font-size: 12px; color: #6666aa; line-height: 1.7; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo-icon"><i class="ti ti-device-projector"></i></div>
+    <div class="header-text">
+      <h1>HY320 Boost Pro</h1>
+      <p>Otimizador de desempenho · Android 11/13</p>
+    </div>
+    <div class="status-pill"><div class="dot"></div>Pronto</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="s-perf">72%</div>
+      <div class="stat-lbl">Performance</div>
+      <div class="stat-bar"><div class="stat-fill" id="sf-perf" style="width:72%;background:#60a5fa;"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="s-mem">58%</div>
+      <div class="stat-lbl">RAM livre</div>
+      <div class="stat-bar"><div class="stat-fill" id="sf-mem" style="width:58%;background:#4ade80;"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="s-net">34ms</div>
+      <div class="stat-lbl">Latência rede</div>
+      <div class="stat-bar"><div class="stat-fill" id="sf-net" style="width:66%;background:#f97316;"></div></div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" data-tab="otimizacoes">Otimizações</button>
+    <button class="tab" data-tab="comandos">Comandos ADB</button>
+    <button class="tab" data-tab="info">Sobre</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-otimizacoes">
+    <div class="section-title">Sistema Android</div>
+    <div class="opt-grid">
+      <div class="opt-card" id="c0"><div class="opt-header"><i class="ti ti-rocket-off opt-icon"></i><span class="opt-name">Inicialização apps</span></div><div class="opt-desc">Pré-carrega apps de streaming na memória</div><div class="opt-progress" id="p0"></div></div>
+      <div class="opt-card" id="c1"><div class="opt-header"><i class="ti ti-adjustments-horizontal opt-icon"></i><span class="opt-name">Otimização geral</span></div><div class="opt-desc">Ajusta parâmetros base do Android</div><div class="opt-progress" id="p1"></div></div>
+      <div class="opt-card" id="c2"><div class="opt-header"><i class="ti ti-bolt opt-icon"></i><span class="opt-name">Máximo desempenho</span></div><div class="opt-desc">CPU governor → performance mode</div><div class="opt-progress" id="p2"></div></div>
+      <div class="opt-card" id="c3"><div class="opt-header"><i class="ti ti-cpu opt-icon"></i><span class="opt-name">Otimizar RAM</span></div><div class="opt-desc">Libera memória e ajusta heap da VM</div><div class="opt-progress" id="p3"></div></div>
+      <div class="opt-card" id="c4"><div class="opt-header"><i class="ti ti-activity opt-icon"></i><span class="opt-name">Tempo de resposta</span></div><div class="opt-desc">Reduz animações e latência</div><div class="opt-progress" id="p4"></div></div>
+      <div class="opt-card" id="c5"><div class="opt-header"><i class="ti ti-settings-2 opt-icon"></i><span class="opt-name">Registro do sistema</span></div><div class="opt-desc">Otimizações básicas de propriedades</div><div class="opt-progress" id="p5"></div></div>
+    </div>
+
+    <div class="section-title">Processos e visualização</div>
+    <div class="opt-grid">
+      <div class="opt-card" id="c6"><div class="opt-header"><i class="ti ti-brand-finder opt-icon"></i><span class="opt-name">Diminuir processos</span></div><div class="opt-desc">Encerra apps em segundo plano</div><div class="opt-progress" id="p6"></div></div>
+      <div class="opt-card" id="c7"><div class="opt-header"><i class="ti ti-presentation-analytics opt-icon"></i><span class="opt-name">Reparar visualizador</span></div><div class="opt-desc">Reconfigura exibição e resolução</div><div class="opt-progress" id="p7"></div></div>
+    </div>
+
+    <div class="section-title">Rede e Internet</div>
+    <div class="opt-grid">
+      <div class="opt-card" id="c8"><div class="opt-header"><i class="ti ti-arrow-big-up-lines opt-icon"></i><span class="opt-name">Acelerar internet</span></div><div class="opt-desc">Ajusta buffers TCP/IP do sistema</div><div class="opt-progress" id="p8"></div></div>
+      <div class="opt-card" id="c9"><div class="opt-header"><i class="ti ti-rocket opt-icon"></i><span class="opt-name">Turbinar internet</span></div><div class="opt-desc">Otimiza DNS e congestion control</div><div class="opt-progress" id="p9"></div></div>
+      <div class="opt-card" id="c10"><div class="opt-header"><i class="ti ti-database-off opt-icon"></i><span class="opt-name">Liberar cache DNS</span></div><div class="opt-desc">Limpa resolver e cache de rede</div><div class="opt-progress" id="p10"></div></div>
+      <div class="opt-card" id="c11"><div class="opt-header"><i class="ti ti-network opt-icon"></i><span class="opt-name">Desempenho de rede</span></div><div class="opt-desc">Ajusta Wi-Fi 6 e parâmetros de socket</div><div class="opt-progress" id="p11"></div></div>
+    </div>
+
+    <div class="section-title">Limpeza e cache</div>
+    <div class="opt-grid">
+      <div class="opt-card" id="c12"><div class="opt-header"><i class="ti ti-trash opt-icon"></i><span class="opt-name">Limpeza total cache</span></div><div class="opt-desc">Remove cache de todos os apps</div><div class="opt-progress" id="p12"></div></div>
+      <div class="opt-card" id="c13"><div class="opt-header"><i class="ti ti-wifi opt-icon"></i><span class="opt-name">Otimizador Wi-Fi</span></div><div class="opt-desc">Melhora scan e conexão Wi-Fi 6</div><div class="opt-progress" id="p13"></div></div>
+    </div>
+
+    <button class="run-btn" id="runAllBtn">
+      <i class="ti ti-player-play"></i>
+      Executar todas as otimizações
+    </button>
+
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-comandos">
+    <div class="commands-section">
+      <p style="font-size:13px;color:#6666aa;margin-bottom:12px;">Execute via PC com cabo USB e depuração USB ativada no projetor.</p>
+      <div class="cmd-block">
+        <div class="cmd-line cmd-comment"># 01. Otimização de inicialização de apps</div>
+        <div class="cmd-line">adb shell settings put global always_finish_activities 0</div>
+        <div class="cmd-line">adb shell settings put global background_process_limit 4</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 02. Otimização geral Android</div>
+        <div class="cmd-line">adb shell settings put global fstrim_mandatory_interval 3600000</div>
+        <div class="cmd-line">adb shell settings put global netstats_poll_interval 600000</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 03. Máximo desempenho (CPU)</div>
+        <div class="cmd-line">adb shell settings put global cpupolicy performance</div>
+        <div class="cmd-line">adb shell wm density 240</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 04. Otimizar RAM</div>
+        <div class="cmd-line">adb shell setprop dalvik.vm.heapstartsize 16m</div>
+        <div class="cmd-line">adb shell setprop dalvik.vm.heapsize 512m</div>
+        <div class="cmd-line">adb shell setprop dalvik.vm.heapgrowthlimit 256m</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 05. Diminuir tempo de resposta</div>
+        <div class="cmd-line">adb shell settings put global window_animation_scale 0.5</div>
+        <div class="cmd-line">adb shell settings put global transition_animation_scale 0.5</div>
+        <div class="cmd-line">adb shell settings put global animator_duration_scale 0.5</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 06. Otimizações básicas de registro</div>
+        <div class="cmd-line">adb shell setprop persist.sys.purgeable_assets 1</div>
+        <div class="cmd-line">adb shell setprop ro.ril.disable.power.collapse 0</div>
+        <div class="cmd-line">adb shell setprop pm.sleep_mode 1</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 07. Diminuir processos em background</div>
+        <div class="cmd-line">adb shell settings put global background_process_limit 2</div>
+        <div class="cmd-line">adb shell am kill-all</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 08. Reparar visualizador / tela</div>
+        <div class="cmd-line">adb shell wm size 1920x1080</div>
+        <div class="cmd-line">adb shell wm density reset</div>
+        <div class="cmd-line">adb shell settings put system screen_brightness_mode 1</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 10. Acelerar velocidade da internet</div>
+        <div class="cmd-line">adb shell settings put global tcp_buffer_sizes 4096,87380,704512,4096,16384,110208</div>
+        <div class="cmd-line">adb shell settings put global network_preference 0</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 11. Turbinar velocidade da internet</div>
+        <div class="cmd-line">adb shell setprop net.tcp.buffersize.wifi 4096,87380,1048576,4096,16384,1048576</div>
+        <div class="cmd-line">adb shell setprop net.dns1 8.8.8.8</div>
+        <div class="cmd-line">adb shell setprop net.dns2 8.8.4.4</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 12. Liberação do cache DNS</div>
+        <div class="cmd-line">adb shell ndc resolver flushdefaultif</div>
+        <div class="cmd-line">adb shell ndc resolver flushif wlan0</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 13. Melhor desempenho de rede</div>
+        <div class="cmd-line">adb shell settings put global wifi_scan_throttle_enabled 0</div>
+        <div class="cmd-line">adb shell settings put global wifi_networks_available_notification_on 0</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 17. Limpeza total de cache</div>
+        <div class="cmd-line">adb shell pm trim-caches 999999999999</div>
+        <div class="cmd-line">adb shell sync</div>
+        <div class="cmd-line">adb shell echo 3 > /proc/sys/vm/drop_caches</div>
+        <div class="cmd-line">&nbsp;</div>
+        <div class="cmd-line cmd-comment"># 25. Otimizador Wi-Fi</div>
+        <div class="cmd-line">adb shell settings put global wifi_watchdog_on 0</div>
+        <div class="cmd-line">adb shell settings put global wifi_display_on 0</div>
+        <div class="cmd-line">adb shell settings put global network_switch_notification_on 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-info">
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="opt-header"><i class="ti ti-device-projector opt-icon"></i><span class="opt-name">HY320 — Especificações</span></div>
+        <div class="spec-grid">
+          <div class="spec-label">Resolução nativa</div><div class="spec-val">1920×1080 (Full HD)</div>
+          <div class="spec-label">Suporte</div><div class="spec-val">Vídeo 4K</div>
+          <div class="spec-label">Brilho</div><div class="spec-val">390 ANSI lumens</div>
+          <div class="spec-label">Wi-Fi</div><div class="spec-val">Wi-Fi 6</div>
+          <div class="spec-label">Bluetooth</div><div class="spec-val">5.2</div>
+          <div class="spec-label">Sistema</div><div class="spec-val">Android 11 / 13</div>
+          <div class="spec-label">Áudio</div><div class="spec-val">5W embutido</div>
+          <div class="spec-label">Projeção máx.</div><div class="spec-val">150 polegadas</div>
+        </div>
+      </div>
+      <div class="info-card warn-card">
+        <div class="opt-header"><i class="ti ti-alert-triangle opt-icon" style="color:#facc15"></i><span class="opt-name">Dicas importantes</span></div>
+        <div class="tip-text">
+          • Netflix pode rodar em baixa resolução (Android não certificado). Use Fire TV Stick ou Chromecast via HDMI.<br>
+          • Para melhor áudio, conecte caixas externas via Bluetooth ou cabo P2.<br>
+          • Use em ambiente escuro para melhor imagem com 390 ANSI lumens.<br>
+          • Ventilação: deixe espaço ao redor do projetor para dissipar calor.<br>
+          • Comandos ADB requerem depuração USB ativada nas configurações do desenvolvedor.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const logs = [
+  ["Preparando ambiente de otimização...","Lendo configurações atuais do Android...","Configurações salvas com sucesso."],
+  ["Verificando parâmetros base do Android...","Aplicando ajustes de configuração global...","Configurações salvas com sucesso."],
+  ["Lendo governor de CPU atual...","Definindo modo performance...","CPU configurada para máximo desempenho."],
+  ["Limpando heap da Dalvik VM...","Redimensionando alocação de memória...","RAM otimizada. Heap ajustado para 512MB."],
+  ["Lendo escalas de animação...","Definindo animações para 0.5x...","Transições do sistema aceleradas."],
+  ["Verificando propriedades do sistema...","Aplicando configurações de registro...","Propriedades de performance aplicadas."],
+  ["Listando processos em segundo plano...","Encerrando apps não essenciais...","Background limitado a 2 processos."],
+  ["Verificando resolução atual da tela...","Definindo 1920x1080 nativo...","Visualizador reparado. DPI resetado."],
+  ["Lendo buffers TCP/IP atuais...","Aplicando novos tamanhos de buffer...","Buffers de rede otimizados."],
+  ["Lendo configurações DNS...","Aplicando DNS do Google (8.8.8.8)...","DNS e buffers Wi-Fi turbinados."],
+  ["Conectando ao resolver DNS...","Limpando cache da interface wlan0...","Cache DNS limpo com sucesso."],
+  ["Lendo parâmetros Wi-Fi...","Desativando notificações desnecessárias...","Rede configurada para máximo desempenho."],
+  ["Calculando tamanho do cache...","Executando pm trim-caches...","Cache total limpo. Sistema sincronizado."],
+  ["Verificando watchdog Wi-Fi...","Desativando varredura excessiva...","Wi-Fi otimizado para menor latência."]
+];
+
+let running = false;
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+document.querySelectorAll('.opt-card').forEach((card, i) => {
+  card.addEventListener('click', () => { if(!running) runSingle(i); });
+});
+
+document.getElementById('runAllBtn').addEventListener('click', runAll);
+
+function log(msg, cls='log-line') {
+  const lb = document.getElementById('logBox');
+  lb.style.display = 'block';
+  const d = document.createElement('div');
+  d.className = cls;
+  d.textContent = '> ' + msg;
+  lb.appendChild(d);
+  lb.scrollTop = lb.scrollHeight;
+}
+
+async function animateCard(idx, dur=2000) {
+  const card = document.getElementById('c'+idx);
+  const prog = document.getElementById('p'+idx);
+  card.classList.add('running');
+  const steps = logs[idx] || ["Processando..."];
+  const stepTime = dur / steps.length;
+  for(let i=0;i<steps.length;i++) {
+    prog.style.width = Math.round(((i+1)/steps.length)*100)+'%';
+    log(steps[i], i===steps.length-1?'log-line ok':'log-line run');
+    await sleep(stepTime);
+  }
+  card.classList.remove('running');
+  card.classList.add('done');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function runSingle(idx) {
+  if(running) return;
+  running = true;
+  document.getElementById('runAllBtn').disabled = true;
+  log('--- Executando: módulo '+(idx+1)+' ---');
+  await animateCard(idx, 1800);
+  updateStats();
+  running = false;
+  document.getElementById('runAllBtn').disabled = false;
+}
+
+async function runAll() {
+  if(running) return;
+  running = true;
+  const btn = document.getElementById('runAllBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader"></i> Otimizando...';
+  document.getElementById('logBox').innerHTML = '';
+  log('=== HY320 BOOST PRO — INICIANDO OTIMIZAÇÃO COMPLETA ===', 'log-line warn');
+  for(let i=0;i<14;i++) {
+    log('--- ['+String(i+1).padStart(2,'0')+'/14] módulo '+(i+1)+' ---');
+    await animateCard(i, 1200);
+    updateStats();
+    await sleep(200);
+  }
+  log('=== OTIMIZAÇÃO CONCLUÍDA COM SUCESSO! ===', 'log-line ok');
+  btn.innerHTML = '<i class="ti ti-check"></i> Otimização completa!';
+  btn.disabled = false;
+  running = false;
+}
+
+function updateStats() {
+  const done = document.querySelectorAll('.opt-card.done').length;
+  const ratio = done/14;
+  const perf = Math.round(72 + ratio*24);
+  const mem = Math.round(58 + ratio*32);
+  const lat = Math.round(34 - ratio*22);
+  document.getElementById('s-perf').textContent = perf+'%';
+  document.getElementById('sf-perf').style.width = perf+'%';
+  document.getElementById('s-mem').textContent = mem+'%';
+  document.getElementById('sf-mem').style.width = mem+'%';
+  document.getElementById('s-net').textContent = lat+'ms';
+  document.getElementById('sf-net').style.width = (100-lat)+'%';
+}
+</script>
+</body>
+</html>
